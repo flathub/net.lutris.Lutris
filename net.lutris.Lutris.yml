@@ -118,6 +118,7 @@ add-extensions:
     autodelete: false
     add-ld-path: lib
 
+  # For zenity, which is still GTK 3
   org.gtk.Gtk3theme.Adwaita-dark:
     directory: share/themes/Adwaita-dark
     version: "3.22"
@@ -134,6 +135,12 @@ add-extensions:
     version: *compat-version
     autodownload: true
     autodelete: false
+build-options:
+  env:
+    # The Wine base has a Perl in /app/bin without XML::Parser, which intltool
+    # and the configure scripts of the modules that use it need
+    PERL: /usr/bin/perl
+    INTLTOOL_PERL: /usr/bin/perl
 sdk-extensions:
   - org.freedesktop.Sdk.Compat.i386
   - org.freedesktop.Sdk.Extension.toolchain-i386
@@ -537,8 +544,6 @@ modules:
         url: https://download.gnome.org/sources/zenity/3.41/zenity-3.41.0.tar.xz
         sha256: 19b676c3510e22badfcc3204062d432ba537402f5e0ae26128c0d90c954037e1
 
-  - shared-modules/libayatana-appindicator/libayatana-appindicator-gtk3.json
-
   # Required by some 8/16-bit emulators
   - name: fluidsynth
     buildsystem: cmake-ninja
@@ -705,9 +710,11 @@ modules:
       - name: libslirp
         buildsystem: meson
         sources:
-          - type: archive
-            url: https://gitlab.freedesktop.org/slirp/libslirp/-/archive/v4.9.1/libslirp-v4.9.1.tar.gz
-            sha256: 3970542143b7c11e6a09a4d2b50f30a133473c41f15ed0bdcc3b7a1c450d9a5c
+          # GitLab regenerates its archives, which changes their checksum
+          - type: git
+            url: https://gitlab.freedesktop.org/slirp/libslirp.git
+            tag: v4.9.1
+            commit: 9c744e1e52aa0d9646ed91d789d588696292c21e
       - name: munt
         buildsystem: cmake-ninja
         config-opts:
@@ -872,17 +879,10 @@ modules:
     sources:
       - type: git
         url: https://github.com/lutris/lutris.git
-        commit: b9320331c15b1ca43c13aea8932a99483c8b34a9
+        commit: 0f2268db1911faf9669b3295da22442084f14889
     modules:
-      - modules/maturin.json
       - modules/python3-requests.yaml
-      - name: gnome-desktop
-        buildsystem: meson
-        sources:
-          - type: archive
-            url: https://download.gnome.org/sources/gnome-desktop/44/gnome-desktop-44.1.tar.xz
-            sha256: ae7ca55dc9e08914999741523a17d29ce223915626bd2462a120bf96f47a79ab
-
+      - modules/python3-cryptography.yaml
       - name: python-evdev
         buildsystem: simple
         build-commands:
@@ -918,16 +918,6 @@ modules:
           - type: archive
             url: https://files.pythonhosted.org/packages/54/ed/79a089b6be93607fa5cdaedf301d7dfb23af5f25c398d5ead2525b063e17/pyyaml-6.0.2.tar.gz
             sha256: d584d9ec91ad65861cc08d42e834324ef890a082e591037abe114850ff7bbc3e
-      - name: python-magic
-        buildsystem: simple
-        build-commands:
-          - pip3 install --no-index --no-build-isolation --prefix="${FLATPAK_DEST}"
-            .
-        sources:
-          - type: archive
-            url: https://files.pythonhosted.org/packages/da/db/0b3e28ac047452d079d375ec6798bf76a036a08182dbb39ed38116a49130/python-magic-0.4.27.tar.gz
-            sha256: c1ba14b08e4a5f5c31a302b7721239695b2f0f058d125bd5ce1ee36b9d9d3c3b
-
       - name: python-lxml
         buildsystem: simple
         build-options:
@@ -974,16 +964,6 @@ modules:
             url: https://files.pythonhosted.org/packages/b5/47/ac709629ddb9779fee29b7d10ae9580f60a4b37e49bce72360ddf9a79cdc/setproctitle-1.3.2.tar.gz
             sha256: b9fb97907c830d260fa0658ed58afd48a86b2b88aac521135c352ff7fd3477fd
 
-      - name: python-protobuf
-        buildsystem: simple
-        build-commands:
-          - pip3 install --no-index --no-build-isolation --prefix="${FLATPAK_DEST}"
-            protobuf-*.whl
-        sources:
-          # The sdist's setup.py imports pkg_resources, which setuptools no longer ships
-          - type: file
-            url: https://files.pythonhosted.org/packages/8d/14/619e24a4c70df2901e1f4dbc50a6291eb63a759172558df326347dce1f0d/protobuf-3.20.3-py2.py3-none-any.whl
-            sha256: a7ca6d488aa8ff7f329d4c545b2dbad8ac31464f1d8b1c87ad1346717731e4db
       - name: soupsieve
         buildsystem: simple
         build-commands:
