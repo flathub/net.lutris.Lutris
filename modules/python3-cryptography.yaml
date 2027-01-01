@@ -1,0 +1,37 @@
+# Used by Lutris to read the encrypted game cache of Ubisoft Connect. It needs
+# 3DES from cryptography.hazmat.decrepit, so check that a new version still
+# has it before updating.
+name: python-cryptography
+buildsystem: simple
+build-commands:
+  # The Rust extension is prebuilt, to avoid needing a Rust toolchain here
+  - pip3 install --no-index --no-build-isolation --prefix="${FLATPAK_DEST}" cryptography-*.whl
+sources:
+  - type: file
+    only-arches:
+      - x86_64
+    url: https://files.pythonhosted.org/packages/fa/c2/26ca25185c0c1c42b6fbb1ec514c6fdf139be1d791c9071fd36d88987503/cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl
+    sha256: 17805e0fa1d90997b0841d4091e7f96b333af9ad5807f6dfee3ea2e630f5ed54
+  - type: file
+    only-arches:
+      - aarch64
+    url: https://files.pythonhosted.org/packages/d8/a3/f19ac90e40ed072adba27feaf0175302576da40773314ad5cb120781868c/cryptography-51.0.1-cp311-abi3-manylinux_2_34_aarch64.whl
+    sha256: 5aab91224c3816f77309554a2ffa0d00df12c335fee028e17d448678a2bd71c3
+modules:
+  - name: python-pycparser
+    buildsystem: simple
+    build-commands:
+      - pip3 install --no-index --no-build-isolation --prefix="${FLATPAK_DEST}" pycparser-*.whl
+    sources:
+      - type: file
+        url: https://files.pythonhosted.org/packages/b6/ae/315bbeee126a769cbde43cf4908acb4b40408d8bf8bbf334dd7368d8dadf/pycparser-3.12-py3-none-any.whl
+        sha256: a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e
+  # Built from source, since its wheels only work with one Python version
+  - name: python-cffi
+    buildsystem: simple
+    build-commands:
+      - pip3 install --no-index --no-build-isolation --prefix="${FLATPAK_DEST}" .
+    sources:
+      - type: archive
+        url: https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz
+        sha256: dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be
