@@ -880,7 +880,7 @@ modules:
     sources:
       - type: git
         url: https://github.com/lutris/lutris.git
-        commit: b9320331c15b1ca43c13aea8932a99483c8b34a9
+        commit: 0f2268db1911faf9669b3295da22442084f14889
     modules:
       - modules/maturin.json
       - modules/python3-requests.yaml
