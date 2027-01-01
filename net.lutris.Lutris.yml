@@ -884,6 +884,7 @@ modules:
     modules:
       - modules/maturin.json
       - modules/python3-requests.yaml
+      - modules/python3-cryptography.yaml
       - name: gnome-desktop
         buildsystem: meson
         sources:
